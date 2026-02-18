@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 4 Science: The Human Excretory System</title>
+    <style>
+        :root {
+            --primary: #2196F3; /* Vivid Blue */
+            --secondary: #FF9800; /* Orange */
+            --accent: #4CAF50; /* Green */
+            --bg: #E3F2FD; /* Light Blue Background */
+            --paper: #ffffff;
+            --text: #0d47a1;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: #333;
+        }
+
+        /* LAYOUT CONTAINERS */
+        .app-container {
+            display: flex;
+            height: 100%;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* LEFT PANEL: QUESTION */
+        .question-panel {
+            flex: 3;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            border-right: 5px solid var(--primary);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* RIGHT PANEL: VISUALS (Hidden by default, shown for Sec 2) */
+        .visual-panel {
+            flex: 0; /* Hidden initially */
+            background-color: #FFF3E0;
+            border-left: 2px solid var(--secondary);
+            overflow-y: auto;
+            transition: flex 0.5s ease;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .visual-panel.active {
+            flex: 2; /* Shows up */
+            padding: 20px;
+        }
+
+        /* WELCOME SCREEN */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--primary), #1565C0);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            flex-direction: column;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            color: #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 4px double var(--secondary);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .input-group { margin: 15px 0; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 5px; color: var(--primary); }
+        .input-group input { width: 100%; padding: 10px; font-family: 'Times New Roman', serif; font-size: 1.1rem; border: 2px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+
+        .btn-start {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        .btn-start:hover { transform: scale(1.05); background: #388E3C; }
+
+        /* TIMERS */
+        .timer-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #f1f1f1;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 1px solid #ddd;
+        }
+
+        .q-timer { color: var(--secondary); }
+        .q-timer.warning { color: red; animation: pulse 1s infinite; }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* QUESTION CARDS */
+        .question-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .q-header {
+            font-size: 1rem;
+            color: #757575;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .q-text {
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .q-thai {
+            display: block;
+            font-size: 1.3rem;
+            color: #555;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* OPTIONS & INPUTS */
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #E0E0E0;
+            background: white;
+            border-radius: 8px;
+            text-align: left;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover { background: #E3F2FD; border-color: var(--primary); }
+        .option-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.5rem;
+            font-family: 'Times New Roman', serif;
+            border: 3px solid var(--secondary);
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        /* TABLES & VISUALS */
+        .visual-card {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .visual-title {
+            text-align: center;
+            color: var(--secondary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+        }
+        .data-table th { background: var(--primary); color: white; padding: 8px; }
+        .data-table td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        .data-table tr:nth-child(even) { background: #f9f9f9; }
+
+        /* NEXT BUTTON */
+        .btn-next {
+            align-self: flex-end;
+            margin-top: auto;
+            padding: 15px 50px;
+            background: var(--text);
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            font-family: 'Times New Roman', serif;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .btn-next:hover { background: black; }
+
+        /* REPORT UI */
+        #report-screen {
+            display: none;
+            flex-direction: column;
+            padding: 40px;
+            overflow-y: auto;
+            background: white;
+            width: 100%;
+            height: 100%;
+        }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 3px double var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-box {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .feedback-box {
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .feedback-box h3 { color: var(--text); border-bottom: 1px solid #ccc; }
+        .strength { color: green; }
+        .weakness { color: red; }
+
+    </style>
+</head>
+<body>
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-screen">
+        <div class="welcome-card">
+            <h1>Grade 4 Science Assessment</h1>
+            <h2>The Human Excretory System</h2>
+            <h3>(ระบบขับถ่ายของมนุษย์)</h3>
+            <div class="input-group">
+                <label>Student Name (ชื่อนักเรียน)</label>
+                <input type="text" id="studentName" placeholder="Enter full name...">
+            </div>
+            <div class="input-group">
+                <label>Student Number (เลขที่)</label>
+                <input type="text" id="studentID" placeholder="Enter ID number...">
+            </div>
+            <p>Total Time: 20 Minutes<br>35 Questions</p>
+            <button class="btn-start" onclick="startExam()">START EXAM</button>
+        </div>
+    </div>
+
+    <!-- APP CONTAINER -->
+    <div class="app-container" id="exam-ui" style="display:none;">
+        
+        <!-- LEFT: QUESTION -->
+        <div class="question-panel">
+            <div class="timer-bar">
+                <span>Total Time: <span id="global-timer">20:00</span></span>
+                <span class="q-timer" id="q-timer-box">Question Time: <span id="question-timer">00:30</span></span>
+            </div>
+
+            <div id="question-area">
+                <!-- Content injected via JS -->
+            </div>
+
+            <button class="btn-next" id="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+        </div>
+
+        <!-- RIGHT: VISUALS (For Section 2) -->
+        <div class="visual-panel" id="visual-panel">
+            <h3 style="color:var(--secondary); text-align:center;">Reference Data (ข้อมูลอ้างอิง)</h3>
+            <div id="visual-content"></div>
+        </div>
+
+    </div>
+
+    <!-- REPORT SCREEN -->
+    <div id="report-screen">
+        <!-- Injected via JS -->
+    </div>
+
+<script>
+    // --- DATA ---
+    const questions = [
+        // Part A: Anatomy
+        { id: 1, type: 'mcq', cat: 'Anatomy', text: "Which organ acts as the body's 'filter' to clean the blood?", thai: "อวัยวะใดทำหน้าที่เหมือน 'เครื่องกรอง' เพื่อทำความสะอาดเลือด?", options: ["Bladder (กระเพาะปัสสาวะ)", "Kidneys (ไต)", "Urethra (ท่อปัสสาวะ)", "Heart (หัวใจ)"], correct: 1 },
+        { id: 2, type: 'mcq', cat: 'Anatomy', text: "What is the Thai name for the 'Bladder'?", thai: "คำว่า 'Bladder' ในภาษาไทยคือคำว่าอะไร?", options: ["ไต (Kidney)", "ท่อไต (Ureter)", "กระเพาะปัสสาวะ (Bladder)", "ท่อปัสสาวะ (Urethra)"], correct: 2 },
+        { id: 3, type: 'mcq', cat: 'Anatomy', text: "How many kidneys does a human usually have?", thai: "มนุษย์ปกติมีไตกี่ข้าง?", options: ["One (หนึ่งข้าง)", "Two (สองข้าง)", "Four (สี่ข้าง)", "Ten (สิบข้าง)"], correct: 1 },
+        { id: 4, type: 'mcq', cat: 'Anatomy', text: "Which tube carries urine from the kidneys to the bladder?", thai: "ท่อใดนำปัสสาวะจากไตไปยังกระเพาะปัสสาวะ?", options: ["Urethra (ท่อปัสสาวะ)", "Esophagus (หลอดอาหาร)", "Ureters (ท่อไต)", "Veins (เส้นเลือดดำ)"], correct: 2 },
+        { id: 5, type: 'mcq', cat: 'Anatomy', text: "Where are the kidneys located in the body?", thai: "ไตตั้งอยู่ส่วนใดของร่างกาย?", options: ["In the head (ในศีรษะ)", "In the lower back, below ribs (ด้านหลังส่วนล่าง ใต้ซี่โครง)", "In the arm (ในแขน)", "In the foot (ในเท้า)"], correct: 1 },
+
+        // Part B: Function
+        { id: 6, type: 'mcq', cat: 'Function', text: "What is the main waste product removed by the excretory system?", thai: "ของเสียหลักที่ถูกกำจัดโดยระบบขับถ่ายคืออะไร?", options: ["Oxygen (ออกซิเจน)", "Urine (ปัสสาวะ)", "Food (อาหาร)", "Blood (เลือด)"], correct: 1 },
+        { id: 7, type: 'mcq', cat: 'Function', text: "Which organ stores urine temporarily before it leaves the body?", thai: "อวัยวะใดเก็บปัสสาวะชั่วคราวก่อนออกจากร่างกาย?", options: ["Kidney (ไต)", "Ureter (ท่อไต)", "Bladder (กระเพาะปัสสาวะ)", "Stomach (กระเพาะอาหาร)"], correct: 2 },
+        { id: 8, type: 'mcq', cat: 'Function', text: "What is the correct order of urine flow?", thai: "ลำดับการไหลของปัสสาวะข้อใดถูกต้อง?", options: ["Bladder → Kidneys → Urethra → Ureters", "Kidneys → Ureters → Bladder → Urethra", "Urethra → Bladder → Ureters → Kidneys", "Kidneys → Bladder → Ureters → Urethra"], correct: 1 },
+        { id: 9, type: 'mcq', cat: 'Function', text: "If the bladder is full, what signal does the body send?", thai: "ถ้ากระเพาะปัสสาวะเต็ม ร่างกายจะส่งสัญญาณอะไร?", options: ["Hunger (หิว)", "Sleepy (ง่วง)", "Urge to urinate (ปวดปัสสาวะ)", "Thirsty (กระหายน้ำ)"], correct: 2 },
+        { id: 10, type: 'mcq', cat: 'Function', text: "What happens to the blood inside the kidneys?", thai: "เกิดอะไรขึ้นกับเลือดภายในไต?", options: ["It gets dirty (มันสกปรกขึ้น)", "It gets filtered and cleaned (มันถูกกรองและทำความสะอาด)", "It turns into water (มันกลายเป็นน้ำ)", "It stops moving (มันหยุดไหล)"], correct: 1 },
+        { id: 11, type: 'mcq', cat: 'Function', text: "Which organ allows urine to leave the body completely?", thai: "อวัยวะใดทำให้ปัสสาวะออกจากร่างกายได้สมบูรณ์?", options: ["Urethra (ท่อปัสสาวะ)", "Ureter (ท่อไต)", "Kidney (ไต)", "Liver (ตับ)"], correct: 0 },
+        { id: 12, type: 'mcq', cat: 'Function', text: "Why are the kidneys bean-shaped?", thai: "ทำไมไตจึงมีรูปร่างเหมือนถั่ว?", options: ["To look like food (เพื่อให้ดูเหมือนอาหาร)", "To fit in the lower back space (เพื่อให้พอดีกับพื้นที่ด้านหลังส่วนล่าง)", "To hold more urine (เพื่อเก็บปัสสาวะได้มากขึ้น)", "To change color (เพื่อเปลี่ยนสี)"], correct: 1 },
+        { id: 13, type: 'mcq', cat: 'Function', text: "What do the ureters use to move urine downward?", thai: "ท่อไตใช้อะไรเพื่อเคลื่อนปัสสาวะลงด้านล่าง?", options: ["Gravity only (แรงโน้มถ่วงเท่านั้น)", "Muscle contractions (การหดตัวของกล้ามเนื้อ)", "Wind (ลม)", "Magnets (แม่เหล็ก)"], correct: 1 },
+        { id: 14, type: 'mcq', cat: 'Function', text: "If the urethra is blocked, what happens?", thai: "ถ้าท่อปัสสาวะอุดตัน จะเกิดอะไรขึ้น?", options: ["Urine cannot leave the body (ปัสสาวะไม่สามารถออกจากร่างกายได้)", "Blood stops flowing (เลือดหยุดไหล)", "Kidneys grow bigger (ไตโตขึ้น)", "You feel hungry (คุณรู้สึกหิว)"], correct: 0 },
+        { id: 15, type: 'mcq', cat: 'Function', text: "Which system works with the excretory system to transport waste?", thai: "ระบบใดทำงานร่วมกับระบบขับถ่ายเพื่อขนส่งของเสีย?", options: ["Circulatory System (Blood) (ระบบไหลเวียนเลือด)", "Skeletal System (Bones) (ระบบโครงกระดูก)", "Muscular System (Muscles) (ระบบกล้ามเนื้อ)", "Nervous System (Nerves) (ระบบประสาท)"], correct: 0 },
+
+        // Part C: Health
+        { id: 16, type: 'mcq', cat: 'Health', text: "How much water should children (9-13 years) drink per day?", thai: "เด็กอายุ 9-13 ปีควรดื่มน้ำเท่าไรต่อวัน?", options: ["500 ml", "1,000 ml", "2,100 ml", "5,000 ml"], correct: 2 },
+        { id: 17, type: 'mcq', cat: 'Health', text: "What color is urine when you are well-hydrated?", thai: "ปัสสาวะมีสีอะไรเมื่อคุณดื่มน้ำเพียงพอ?", options: ["Dark Brown (น้ำตาลเข้ม)", "Pale Yellow or Clear (เหลืองอ่อนหรือใส)", "Bright Red (แดงสด)", "Blue (สีน้ำเงิน)"], correct: 1 },
+        { id: 18, type: 'mcq', cat: 'Health', text: "What happens if you do not drink enough water?", thai: "เกิดอะไรขึ้นถ้าคุณไม่ดื่มน้ำให้เพียงพอ?", options: ["Kidneys work less hard (ไตทำงานน้อยลง)", "Urine becomes concentrated and dark (ปัสสาวะเข้มข้นและสีเข้ม)", "You grow taller (คุณสูงขึ้น)", "You feel energetic (คุณรู้สึกมีพลังงาน)"], correct: 1 },
+        { id: 19, type: 'mcq', cat: 'Health', text: "Drinking water helps prevent which disease?", thai: "การดื่มน้ำช่วยป้องกันโรคใด?", options: ["Broken Bone (กระดูกหัก)", "Kidney Stones (นิ่วในไต)", "Cavity (ฟันผุ)", "Cold (หวัด)"], correct: 1 },
+        { id: 20, type: 'mcq', cat: 'Health', text: "Why does water help prevent Urinary Tract Infections (UTIs)?", thai: "ทำไมน้ำจึงช่วยป้องกันการติดเชื้อทางเดินปัสสาวะ?", options: ["It kills bacteria with heat (มันฆ่าแบคทีเรียด้วยความร้อน)", "It rinses bacteria out of the tract (มันชะล้างแบคทีเรียออกจากทางเดิน)", "It makes urine smell good (มันทำให้ปัสสาวะหอม)", "It changes the color of urine (มันเปลี่ยนสีปัสสาวะ)"], correct: 1 },
+        { id: 21, type: 'mcq', cat: 'Health', text: "If your urine is dark yellow, what should you do?", thai: "ถ้าปัสสาวะของคุณสีเหลืองเข้ม คุณควรทำอย่างไร?", options: ["Drink more water (ดื่มน้ำให้มากขึ้น)", "Stop drinking water (หยุดดื่มน้ำ)", "Eat more candy (กินลูกอมมากขึ้น)", "Sleep immediately (นอนทันที)"], correct: 0 },
+        { id: 22, type: 'mcq', cat: 'Health', text: "What is 'Homeostasis' in simple terms?", thai: "คำว่า 'Homeostasis' หมายถึงอะไรแบบง่ายๆ?", options: ["Running fast (วิ่งเร็ว)", "Internal balance (สมดุลภายในร่างกาย)", "Eating lunch (กินข้าวกลางวัน)", "Sleeping well (นอนหลับดี)"], correct: 1 },
+        { id: 23, type: 'mcq', cat: 'Health', text: "Which habit is best for kidney health?", thai: "นิสัยใดดีที่สุดสำหรับสุขภาพไต?", options: ["Holding urine for a long time (กลั้นปัสสาวะนานๆ)", "Drinking soda only (ดื่มน้ำอัดลมเท่านั้น)", "Drinking water regularly (ดื่มน้ำเป็นประจำ)", "Never going to the bathroom (ไม่เข้าห้องน้ำเลย)"], correct: 2 },
+        { id: 24, type: 'mcq', cat: 'Health', text: "What waste do kidneys remove from blood?", thai: "ไตกำจัดของเสียอะไรออกจากเลือด?", options: ["Oxygen (ออกซิเจน)", "Urea and excess water (ยูเรียและน้ำส่วนเกิน)", "Vitamins (วิตามิน)", "Protein (โปรตีน)"], correct: 1 },
+        { id: 25, type: 'mcq', cat: 'Health', text: "Why is the excretory system called the 'internal cleaning crew'?", thai: "ทำไมระบบขับถ่ายจึงเรียกว่า 'ทีมทำความสะอาดภายใน'?", options: ["Because it cleans the house (เพราะมันทำความสะอาดบ้าน)", "Because it removes waste from the body (เพราะมันกำจัดของเสียออกจากร่างกาย)", "Because it washes clothes (เพราะมันซักเสื้อผ้า)", "Because it makes noise (เพราะมันทำเสียงดัง)"], correct: 1 },
+
+        // Section 2: Data (Text Input)
+        { id: 26, type: 'text', cat: 'Data', visual: 'A', text: "According to the table, which organ stores urine?", thai: "จากตาราง อวัยวะใดเก็บปัสสาวะ?", correct: ["bladder", "กระเพาะปัสสาวะ"] },
+        { id: 27, type: 'text', cat: 'Data', visual: 'A', text: "What is the Thai name for the organ that filters blood?", thai: "ชื่อภาษาไทยของอวัยวะที่กรองเลือดคือคำว่าอะไร?", correct: ["ไต", "kidney"] },
+        { id: 28, type: 'text', cat: 'Data', visual: 'B', text: "How much fluid should a 10-year-old drink per day (ml)?", thai: "เด็กอายุ 10 ปีควรดื่มของเหลวเท่าไรต่อวัน (ml)?", correct: ["2100", "2,100", "2100 ml"] },
+        { id: 29, type: 'text', cat: 'Data', visual: 'B', text: "Which age group needs 1,700 ml per day?", thai: "กลุ่มอายุใดต้องการ 1,700 ml ต่อวัน?", correct: ["4-8", "4 - 8", "4 to 8", "4-8 years"] },
+        { id: 30, type: 'text', cat: 'Data', visual: 'C', text: "If your urine is 'Pale Yellow', what is your hydration level?", thai: "ถ้าปัสสาวะของคุณ 'เหลืองอ่อน' ระดับน้ำในร่างกายคุณเป็นอย่างไร?", correct: ["healthy", "สุขภาพดี"] },
+        { id: 31, type: 'text', cat: 'Data', visual: 'C', text: "What action should you take if urine is 'Dark Yellow'?", thai: "คุณควรทำอะไรถ้าปัสสาวะ 'เหลืองเข้ม'?", correct: ["drink water", "ดื่มน้ำ"] },
+        { id: 32, type: 'text', cat: 'Data', visual: 'D', text: "In the water filter experiment, what material acts as a 'Chemical Filter'?", thai: "ในการทดลองกรองน้ำ วัสดุใดทำหน้าที่เป็น 'ตัวกรองเคมี'?", correct: ["charcoal", "ถ่าน"] },
+        { id: 33, type: 'text', cat: 'Data', visual: 'D', text: "Which material traps 'Large Debris'?", thai: "วัสดุใดดัก 'ขยะชิ้นใหญ่'?", correct: ["gravel", "กรวด"] },
+        { id: 34, type: 'text', cat: 'Data', visual: 'E', text: "What helps prevent Kidney Stones?", thai: "อะไรช่วยป้องกันนิ่วในไต?", correct: ["high water intake", "drink water", "ดื่มน้ำมาก", "water", "น้ำ"] },
+        { id: 35, type: 'text', cat: 'Data', visual: 'E', text: "Name one way to prevent UTIs.", thai: "ระบุหนึ่งวิธีในการป้องกัน UTI", correct: ["hygiene", "water", "สุขอนามัย", "น้ำ", "drink water"] }
+    ];
+
+    const visuals = {
+        'A': `
+            <div class="visual-card">
+                <div class="visual-title">Visual A: Organ Function Table</div>
+                <table class="data-table">
+                    <tr><th>Organ (อวัยวะ)</th><th>Function (หน้าที่)</th></tr>
+                    <tr><td>Kidneys (ไต)</td><td>Filter blood (กรองเลือด)</td></tr>
+                    <tr><td>Ureters (ท่อไต)</td><td>Transport urine (ขนส่งปัสสาวะ)</td></tr>
+                    <tr><td>Bladder (กระเพาะปัสสาวะ)</td><td>Store urine (เก็บปัสสาวะ)</td></tr>
+                    <tr><td>Urethra (ท่อปัสสาวะ)</td><td>Exit body (ออกจากร่างกาย)</td></tr>
+                </table>
+            </div>`,
+        'B': `
+            <div class="visual-card">
+                <div class="visual-title">Visual B: Daily Fluid Intake</div>
+                <table class="data-table">
+                    <tr><th>Age Group (กลุ่มอายุ)</th><th>Fluids (ของเหลวที่แนะนำ)</th></tr>
+                    <tr><td>4 - 8 years</td><td>1,700 ml</td></tr>
+                    <tr><td>9 - 13 years</td><td>2,100 ml</td></tr>
+                    <tr><td>14 - 18 years</td><td>2,500 ml</td></tr>
+                </table>
+            </div>`,
+        'C': `
+            <div class="visual-card">
+                <div class="visual-title">Visual C: Urine Color Chart</div>
+                <table class="data-table">
+                    <tr><th>Color (สี)</th><th>Status (ระดับน้ำ)</th><th>Action (การกระทำ)</th></tr>
+                    <tr><td style="background:#E0F7FA">Clear (ใส)</td><td>Over-hydrated</td><td>Drink normally</td></tr>
+                    <tr><td style="background:#FFF9C4">Pale Yellow (เหลืองอ่อน)</td><td>Healthy (สุขภาพดี)</td><td>Keep going</td></tr>
+                    <tr><td style="background:#FFEB3B">Dark Yellow (เหลืองเข้ม)</td><td>Dehydrated (ขาดน้ำ)</td><td>Drink Water</td></tr>
+                </table>
+            </div>`,
+        'D': `
+            <div class="visual-card">
+                <div class="visual-title">Visual D: Filtration Experiment</div>
+                <table class="data-table">
+                    <tr><th>Material (วัสดุ)</th><th>Purpose (วัตถุประสงค์)</th></tr>
+                    <tr><td>Coffee Filter</td><td>Fine Filter</td></tr>
+                    <tr><td>Gravel (กรวด)</td><td>Large Debris Trap</td></tr>
+                    <tr><td>Charcoal (ถ่าน)</td><td>Chemical Filter</td></tr>
+                    <tr><td>Sand (ทราย)</td><td>Small Particle Trap</td></tr>
+                </table>
+            </div>`,
+        'E': `
+            <div class="visual-card">
+                <div class="visual-title">Visual E: Disease Prevention</div>
+                <table class="data-table">
+                    <tr><th>Condition (ภาวะ)</th><th>Prevention (วิธีป้องกัน)</th></tr>
+                    <tr><td>Kidney Stones (นิ่วในไต)</td><td>High Water Intake</td></tr>
+                    <tr><td>UTI (ติดเชื้อ)</td><td>Hygiene & Water</td></tr>
+                </table>
+            </div>`
+    };
+
+    // --- STATE ---
+    let currentState = {
+        questionIndex: 0,
+        answers: {}, // Stores student answers
+        globalTime: 20 * 60,
+        questionTime: 0,
+        timerId: null,
+        studentName: "",
+        studentID: ""
+    };
+
+    // --- LOGIC ---
+    function startExam() {
+        const name = document.getElementById('studentName').value;
+        const id = document.getElementById('studentID').value;
+        if (!name || !id) { alert("Please enter Name and ID."); return; }
+
+        currentState.studentName = name;
+        currentState.studentID = id;
+
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('exam-ui').style.display = 'flex';
+
+        currentState.timerId = setInterval(gameLoop, 1000);
+        loadQuestion(0);
+    }
+
+    function loadQuestion(index) {
+        if (index >= questions.length) { finishExam(); return; }
+
+        currentState.questionIndex = index;
+        const q = questions[index];
+        
+        // Set Time based on type
+        currentState.questionTime = (q.type === 'mcq') ? 30 : 45; 
+        updateTimerDisplay();
+
+        // UI Reset
+        const area = document.getElementById('question-area');
+        const vPanel = document.getElementById('visual-panel');
+        const vContent = document.getElementById('visual-content');
+        const qTimerBox = document.getElementById('q-timer-box');
+        qTimerBox.classList.remove('warning');
+
+        // Render Question
+        let html = `
+            <div class="question-card">
+                <div class="q-header">Question ${index+1} / 35 &bull; ${q.cat}</div>
+                <div class="q-text">${q.text}</div>
+                <div class="q-thai">${q.thai}</div>
+        `;
+
+        if (q.type === 'mcq') {
+            html += `<div class="options-grid">`;
+            q.options.forEach((opt, i) => {
+                html += `<div class="option-btn" onclick="selectOption(this, ${i})"><span>${String.fromCharCode(65+i)}.</span>&nbsp;${opt}</div>`;
+            });
+            html += `</div>`;
+        } else {
+            html += `<input type="text" class="text-input" id="text-answer" placeholder="Type your answer / พิมพ์คำตอบ..." autocomplete="off">`;
+        }
+        html += `</div>`;
+
+        area.innerHTML = html;
+
+        // Render Visual if needed
+        if (q.visual) {
+            vPanel.classList.add('active');
+            vContent.innerHTML = visuals[q.visual];
+        } else {
+            vPanel.classList.remove('active');
+        }
+    }
+
+    function selectOption(el, index) {
+        // Clear previous
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+        // Store temporarily
+        currentState.tempAnswer = index;
+    }
+
+    function gameLoop() {
+        // Global Timer
+        currentState.globalTime--;
+        const m = Math.floor(currentState.globalTime / 60);
+        const s = currentState.globalTime % 60;
+        document.getElementById('global-timer').textContent = `${m}:${s<10?'0'+s:s}`;
+
+        if (currentState.globalTime <= 0) { finishExam(); return; }
+
+        // Question Timer
+        currentState.questionTime--;
+        const qm = Math.floor(currentState.questionTime / 60);
+        const qs = currentState.questionTime % 60;
+        document.getElementById('question-timer').textContent = `${qm}:${qs<10?'0'+qs:qs}`;
+
+        if (currentState.questionTime <= 10) {
+            document.getElementById('q-timer-box').classList.add('warning');
+        }
+
+        if (currentState.questionTime <= 0) {
+            nextQuestion();
+        }
+    }
+
+    function nextQuestion() {
+        saveAnswer();
+        loadQuestion(currentState.questionIndex + 1);
+    }
+
+    function saveAnswer() {
+        const q = questions[currentState.questionIndex];
+        let val = null;
+
+        if (q.type === 'mcq') {
+            if (currentState.tempAnswer !== undefined) {
+                val = currentState.tempAnswer;
+                delete currentState.tempAnswer;
+            }
+        } else {
+            const el = document.getElementById('text-answer');
+            if (el) val = el.value.trim();
+        }
+
+        currentState.answers[currentState.questionIndex] = val;
+    }
+
+    function finishExam() {
+        clearInterval(currentState.timerId);
+        document.getElementById('exam-ui').style.display = 'none';
+        document.getElementById('report-screen').style.display = 'flex';
+        generateReport();
+    }
+
+    // --- REPORT ---
+    function generateReport() {
+        let score = 0;
+        let categories = { "Anatomy":{tot:0, cor:0}, "Function":{tot:0, cor:0}, "Health":{tot:0, cor:0}, "Data":{tot:0, cor:0} };
+        
+        let detailHtml = `<table class="data-table" style="margin-top:20px;"><tr><th>Q</th><th>Correct</th><th>Your Answer</th><th>Result</th></tr>`;
+
+        questions.forEach((q, idx) => {
+            const ans = currentState.answers[idx];
+            let isCorrect = false;
+            let correctStr = "";
+            let userStr = (ans === null || ans === undefined) ? "-" : ans;
+
+            categories[q.cat].tot++;
+
+            if (q.type === 'mcq') {
+                isCorrect = (ans === q.correct);
+                correctStr = q.options[q.correct].split('(')[0]; // Simplified
+                if (ans !== null && ans !== undefined) userStr = q.options[ans].split('(')[0];
+            } else {
+                // Fuzzy Match for text
+                correctStr = q.correct[0];
+                if (ans) {
+                    const lowerAns = ans.toLowerCase().replace(/\s+/g, '');
+                    isCorrect = q.correct.some(c => c.toLowerCase().replace(/\s+/g, '') === lowerAns);
+                }
+            }
+
+            if (isCorrect) {
+                score++;
+                categories[q.cat].cor++;
+            }
+
+            detailHtml += `<tr style="background:${isCorrect?'#e8f5e9':'#ffebee'}"><td>${idx+1}</td><td>${correctStr}</td><td>${userStr}</td><td>${isCorrect?'✅':'❌'}</td></tr>`;
+        });
+        detailHtml += `</table>`;
+
+        // Strength/Weakness Logic
+        let strList = "";
+        let weakList = "";
+
+        for (let c in categories) {
+            let pct = (categories[c].cor / categories[c].tot) * 100;
+            if (pct >= 70) strList += `<li>${c} (${Math.round(pct)}%)</li>`;
+            else weakList += `<li>${c} (${Math.round(pct)}%)</li>`;
+        }
+
+        const reportHtml = `
+            <div class="report-header">
+                <h1>Assessment Report</h1>
+                <h2>${currentState.studentName} (${currentState.studentID})</h2>
+            </div>
+            <div style="text-align:center;">
+                <div class="score-box">${score} / 35</div>
+                <h3>${Math.round((score/35)*100)}%</h3>
+            </div>
+            <div class="analysis-grid">
+                <div class="feedback-box">
+                    <h3>Strengths (จุดแข็ง)</h3>
+                    <ul class="strength">${strList || "<li>Keep practicing!</li>"}</ul>
+                </div>
+                <div class="feedback-box">
+                    <h3>Improvements (สิ่งที่ต้องพัฒนา)</h3>
+                    <ul class="weakness">${weakList || "<li>Excellent work!</li>"}</ul>
+                </div>
+            </div>
+            <button class="btn-next" style="margin:20px auto; display:block; background:var(--primary);" onclick="downloadReport()">Download Report (.doc)</button>
+            ${detailHtml}
+        `;
+
+        document.getElementById('report-screen').innerHTML = reportHtml;
+    }
+
+    function downloadReport() {
+        const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Report</title></head><body>";
+        const footer = "</body></html>";
+        const html = header + document.getElementById('report-screen').innerHTML + footer;
+
+        const blob = new Blob(['\ufeff', html], {
+            type: 'application/msword'
+        });
+        
+        const url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
+        
+        // Create download link
+        const link = document.createElement("a");
+        document.body.appendChild(link);
+        link.href = url;
+        link.download = `Science_Report_${currentState.studentID}.doc`;
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
